@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#e8e8ed"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="MonPatrimoine"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>MonPatrimoine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:            #e8e8ed;
+  --bg2:           #d8d8df;
+  --card:          #ffffff;
+  --card2:         #f5f5f7;
+  --sep:           rgba(60,60,67,0.18);
+  --sep-light:     rgba(60,60,67,0.10);
+  --blue:          #007aff;
+  --blue-bg:       #dceeff;
+  --green:         #28a745;
+  --green-bg:      #d4edda;
+  --red:           #dc3545;
+  --red-bg:        #f8d7da;
+  --orange:        #e67e22;
+  --orange-bg:     #fdebd0;
+  --purple:        #8e44ad;
+  --purple-bg:     #e8d5f5;
+  --label:         #1c1c1e;
+  --label2:        #6c6c70;
+  --label3:        #aeaeb2;
+  --fill:          rgba(120,120,128,0.16);
+  --fill2:         rgba(120,120,128,0.10);
+  --hero-bg:       #1c1c1e;
+  --shadow:        0 1px 4px rgba(0,0,0,0.13), 0 0 1px rgba(0,0,0,0.06);
+  --shadow-md:     0 4px 14px rgba(0,0,0,0.13), 0 1px 3px rgba(0,0,0,0.07);
+  --safe-top:      env(safe-area-inset-top, 44px);
+  --safe-bot:      env(safe-area-inset-bottom, 20px);
+  --tab-h:         83px;
+  --r:             14px;
+  --r-sm:          10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg) !important;
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: var(--label);
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+/* ── SCREENS ── */
+.screen { display: none; padding-bottom: calc(var(--tab-h) + 8px); min-height: 100dvh; }
+.screen.active { display: block; }
+
+/* ── NAVBAR ── */
+.navbar {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(232,232,237,0.94);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--sep);
+  padding-top: var(--safe-top);
+}
+.navbar-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 16px 10px; min-height: 44px;
+}
+.navbar-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+.navbar-right { display: flex; gap: 10px; align-items: center; }
+.navbar-btn {
+  background: none; border: none; color: var(--blue);
+  font-size: 15px; font-weight: 600; font-family: inherit;
+  cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 4px 0;
+}
+.navbar-btn svg { width: 18px; height: 18px; }
+
+/* ── TABBAR ── */
+.tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px; z-index: 300;
+  background: rgba(232,232,237,0.94);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--sep);
+  display: flex; padding-bottom: var(--safe-bot);
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 8px 0 2px; gap: 3px; cursor: pointer;
+  border: none; background: none; font-family: inherit; min-height: 49px;
+}
+.tab-icon { font-size: 22px; line-height: 1; transition: transform .15s; }
+.tab-label { font-size: 10px; font-weight: 500; color: var(--label3); transition: color .15s; }
+.tab-item.active .tab-icon { transform: scale(1.1); }
+.tab-item.active .tab-label { color: var(--blue); font-weight: 600; }
+
+/* ── LAYOUT ── */
+.content { padding: 14px 14px 0; }
+.section-hd {
+  font-size: 12px; font-weight: 700; color: var(--label2);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0 4px; margin: 18px 0 8px;
+}
+.section-hd:first-child { margin-top: 2px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--card); border-radius: var(--r);
+  box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px;
+}
+.card-p { padding: 16px; }
+
+/* ── LIST GROUP ── */
+.list-group {
+  background: var(--card); border-radius: var(--r);
+  box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px;
+}
+.list-row {
+  display: flex; align-items: center;
+  padding: 12px 16px; gap: 12px;
+  border-bottom: 0.5px solid var(--sep-light);
+}
+.list-row:last-child { border-bottom: none; }
+.list-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.list-body { flex: 1; min-width: 0; }
+.list-title { font-size: 15px; font-weight: 500; }
+.list-sub { font-size: 12px; color: var(--label2); margin-top: 1px; }
+.list-right { text-align: right; flex-shrink: 0; }
+.list-value { font-size: 15px; font-weight: 600; }
+.list-value-sub { font-size: 12px; color: var(--label2); margin-top: 2px; }
+
+/* ── HERO (dark card) ── */
+.hero {
+  background: var(--hero-bg); border-radius: var(--r);
+  padding: 20px; margin-bottom: 12px;
+  box-shadow: var(--shadow-md); position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -70px; right: -70px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,122,255,0.28) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero::after {
+  content: ''; position: absolute; bottom: -50px; left: -40px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(52,199,89,0.15) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+  text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 6px;
+}
+.hero-big {
+  font-size: 38px; font-weight: 800; letter-spacing: -1.5px;
+  color: #fff; line-height: 1; margin-bottom: 4px;
+}
+.hero-sub { font-size: 13px; color: rgba(255,255,255,0.48); margin-bottom: 16px; }
+.hero-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.chip {
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 12px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.chip-blue   { background: rgba(0,122,255,0.18); color: #60a5fa; }
+.chip-green  { background: rgba(52,199,89,0.18); color: #4ade80; }
+.chip-orange { background: rgba(255,149,0,0.18); color: #fb923c; }
+.chip-red    { background: rgba(220,53,69,0.18); color: #f87171; }
+.chip-white  { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.65); }
+
+/* ── CHART ── */
+.chart-card {
+  background: var(--card); border-radius: var(--r);
+  padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.chart-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+}
+.chart-title { font-size: 15px; font-weight: 600; }
+.legend { display: flex; gap: 12px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--label2); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.chart-wrap { position: relative; height: 190px; }
+
+/* ── METRIC GRID ── */
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.metric-card {
+  background: var(--card); border-radius: var(--r);
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.metric-label { font-size: 11px; font-weight: 600; color: var(--label2); letter-spacing: 0.02em; margin-bottom: 4px; }
+.metric-value { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.metric-sub { font-size: 11px; color: var(--label2); margin-top: 2px; }
+
+/* ── COLORS ── */
+.c-green  { color: var(--green); }
+.c-red    { color: var(--red); }
+.c-blue   { color: var(--blue); }
+.c-orange { color: var(--orange); }
+.c-purple { color: var(--purple); }
+.c-label  { color: var(--label); }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+}
+.badge-green  { background: var(--green-bg); color: var(--green); }
+.badge-red    { background: var(--red-bg); color: var(--red); }
+.badge-blue   { background: var(--blue-bg); color: var(--blue); }
+.badge-orange { background: var(--orange-bg); color: var(--orange); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+
+/* ── ACCOUNT CARDS ── */
+.account-card {
+  background: var(--card); border-radius: var(--r);
+  box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px;
+}
+.account-header {
+  display: flex; align-items: center; padding: 14px 16px; gap: 12px;
+}
+.account-icon {
+  width: 42px; height: 42px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.account-info { flex: 1; min-width: 0; }
+.account-name { font-size: 16px; font-weight: 600; }
+.account-type-label { font-size: 12px; color: var(--label2); margin-top: 1px; }
+.account-amount { text-align: right; flex-shrink: 0; }
+.account-solde { font-size: 18px; font-weight: 700; }
+.account-rate-label { font-size: 12px; color: var(--label2); margin-top: 2px; }
+
+.account-sep { height: 0.5px; background: var(--sep-light); }
+
+.account-actions { display: flex; }
+.acc-btn {
+  flex: 1; padding: 10px 0; border: none; background: none;
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  gap: 4px; transition: background .12s;
+}
+.acc-btn:not(:last-child) { border-right: 0.5px solid var(--sep-light); }
+.acc-btn.add  { color: var(--green); }
+.acc-btn.sub  { color: var(--red); }
+.acc-btn.edit { color: var(--blue); }
+.acc-btn.del  { color: var(--red); }
+.acc-btn:active { background: var(--fill); }
+
+.account-metrics { display: grid; grid-template-columns: repeat(3, 1fr); }
+.acc-metric {
+  padding: 10px 8px; text-align: center;
+  border-top: 0.5px solid var(--sep-light);
+}
+.acc-metric:not(:last-child) { border-right: 0.5px solid var(--sep-light); }
+.acc-metric-label { font-size: 9px; font-weight: 700; color: var(--label2); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 3px; }
+.acc-metric-value { font-size: 14px; font-weight: 700; }
+
+.acc-mvt-title {
+  font-size: 11px; font-weight: 700; color: var(--label2);
+  padding: 8px 16px 4px; text-transform: uppercase; letter-spacing: 0.05em;
+  border-top: 0.5px solid var(--sep-light);
+}
+.mvt-row {
+  display: flex; align-items: center;
+  padding: 8px 16px; gap: 10px;
+  border-top: 0.5px solid var(--sep-light);
+}
+.mvt-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.mvt-date { font-size: 12px; color: var(--label2); min-width: 70px; }
+.mvt-note { flex: 1; font-size: 12px; color: var(--label2); }
+.mvt-amount { font-size: 14px; font-weight: 600; }
+
+/* ── BILAN DIVIDER ── */
+.bilan-div {
+  display: flex; align-items: center; gap: 10px;
+  margin: 18px 0 10px;
+}
+.bilan-div-line { flex: 1; height: 0.5px; background: var(--sep); }
+.bilan-div-label { font-size: 12px; font-weight: 700; color: var(--label2); letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* ── BOTTOM SHEET ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+  z-index: 500; align-items: flex-end; justify-content: center;
+}
+.overlay.open { display: flex; }
+.sheet {
+  background: var(--card); border-radius: 18px 18px 0 0;
+  padding: 0 0 calc(var(--safe-bot) + 8px);
+  width: 100%; max-width: 430px;
+  max-height: 92dvh; overflow-y: auto;
+  animation: sheetUp .3s cubic-bezier(0.32,0.72,0,1) both;
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-handle { display: flex; justify-content: center; padding: 10px 0 4px; }
+.sheet-bar { width: 36px; height: 4px; border-radius: 2px; background: var(--label3); }
+.sheet-title { font-size: 17px; font-weight: 700; text-align: center; padding: 4px 16px 14px; border-bottom: 0.5px solid var(--sep-light); }
+.sheet-body { padding: 16px; }
+
+/* ── FORM ── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--label2); margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%; background: var(--fill); border: none;
+  border-radius: var(--r-sm); padding: 12px 14px;
+  font-size: 16px; font-family: inherit; color: var(--label);
+  outline: none; transition: background .15s; -webkit-appearance: none;
+}
+.form-input:focus { background: var(--fill2); outline: 2px solid var(--blue); outline-offset: -1px; }
+.form-input::placeholder { color: var(--label3); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn-p {
+  width: 100%; padding: 14px; border: none; border-radius: var(--r-sm);
+  background: var(--blue); color: #fff;
+  font-size: 16px; font-weight: 700; font-family: inherit;
+  cursor: pointer; margin-top: 8px; transition: opacity .15s, transform .12s;
+}
+.btn-p:active { opacity: .8; transform: scale(0.98); }
+.btn-s {
+  width: 100%; padding: 14px; border: none; border-radius: var(--r-sm);
+  background: var(--fill); color: var(--blue);
+  font-size: 16px; font-weight: 600; font-family: inherit;
+  cursor: pointer; margin-top: 8px;
+}
+.btn-d {
+  width: 100%; padding: 14px; border: none; border-radius: var(--r-sm);
+  background: var(--red-bg); color: var(--red);
+  font-size: 16px; font-weight: 700; font-family: inherit;
+  cursor: pointer; margin-top: 8px;
+}
+
+/* ── FULL HISTORY SCREEN ── */
+#screen-pea-history { display: none; }
+#screen-pea-history.active { display: block; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; top: calc(var(--safe-top) + 58px); left: 50%;
+  transform: translateX(-50%) translateY(-16px);
+  background: rgba(28,28,30,0.92); color: #fff;
+  border-radius: 20px; padding: 10px 20px;
+  font-size: 14px; font-weight: 600;
+  z-index: 999; opacity: 0;
+  transition: opacity .22s, transform .22s; pointer-events: none;
+  white-space: nowrap; backdrop-filter: blur(10px);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 48px 24px; color: var(--label2); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-title { font-size: 17px; font-weight: 700; color: var(--label); margin-bottom: 6px; }
+.empty-desc { font-size: 14px; line-height: 1.6; }
+
+/* ── SEGMENT CONTROL ── */
+.segment { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; margin-bottom: 14px; }
+.seg-btn {
+  flex: 1; padding: 7px 0; border: none; border-radius: 7px;
+  background: none; font-family: inherit; font-size: 13px; font-weight: 500;
+  color: var(--label2); cursor: pointer; transition: all .18s;
+}
+.seg-btn.active {
+  background: var(--card); color: var(--label); font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.14);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.screen.active .content > * { animation: fadeUp .28s ease both; }
+.screen.active .content > *:nth-child(2) { animation-delay: .05s; }
+.screen.active .content > *:nth-child(3) { animation-delay: .10s; }
+.screen.active .content > *:nth-child(4) { animation-delay: .15s; }
+::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════════════════════════
+     SCREEN : PEA
+════════════════════════ -->
+<div id="screen-pea" class="screen active">
+  <div class="navbar">
+    <div class="navbar-inner">
+      <span class="navbar-title">📈 PEA</span>
+      <div class="navbar-right">
+        <button class="navbar-btn" onclick="showScreen('pea-history',null)">
+          Historique
+        </button>
+        <button class="navbar-btn" onclick="openSheet('pea-sheet')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Saisie
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="content" id="pea-content"></div>
+</div>
+
+<!-- ════════════════════════
+     SCREEN : PEA HISTORIQUE
+════════════════════════ -->
+<div id="screen-pea-history" class="screen">
+  <div class="navbar">
+    <div class="navbar-inner">
+      <button class="navbar-btn" onclick="showScreen('pea',null)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:20px;height:20px"><polyline points="15 18 9 12 15 6"/></svg>
+        Retour
+      </button>
+      <span class="navbar-title">Historique PEA</span>
+      <span style="width:80px"></span>
+    </div>
+  </div>
+  <div class="content" id="pea-history-content"></div>
+</div>
+
+<!-- ════════════════════════
+     SCREEN : ÉPARGNE
+════════════════════════ -->
+<div id="screen-epargne" class="screen">
+  <div class="navbar">
+    <div class="navbar-inner">
+      <span class="navbar-title">🏦 Épargne</span>
+      <button class="navbar-btn" onclick="openAddAccountSheet()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Compte
+      </button>
+    </div>
+  </div>
+  <div class="content" id="epargne-content"></div>
+</div>
+
+<!-- ════════════════════════
+     SCREEN : BILAN
+════════════════════════ -->
+<div id="screen-bilan" class="screen">
+  <div class="navbar">
+    <div class="navbar-inner">
+      <span class="navbar-title">📊 Bilan global</span>
+      <span style="font-size:11px;color:var(--label2)" id="bilan-date"></span>
+    </div>
+  </div>
+  <div class="content" id="bilan-content"></div>
+</div>
+
+<!-- ════════════════════════
+     TABBAR
+════════════════════════ -->
+<div class="tabbar" id="tabbar">
+  <button class="tab-item active" onclick="showScreen('pea',this)">
+    <div class="tab-icon">📈</div>
+    <div class="tab-label">PEA</div>
+  </button>
+  <button class="tab-item" onclick="showScreen('epargne',this)">
+    <div class="tab-icon">🏦</div>
+    <div class="tab-label">Épargne</div>
+  </button>
+  <button class="tab-item" onclick="showScreen('bilan',this)">
+    <div class="tab-icon">📊</div>
+    <div class="tab-label">Bilan</div>
+  </button>
+</div>
+
+<!-- ════════════════════════
+     SHEETS
+════════════════════════ -->
+
+<!-- PEA saisie -->
+<div class="overlay" id="pea-sheet-overlay" onclick="closeByOverlay(event,'pea-sheet')">
+  <div class="sheet">
+    <div class="sheet-handle"><div class="sheet-bar"></div></div>
+    <div class="sheet-title">Nouvelle saisie PEA</div>
+    <div class="sheet-body">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" id="pea-date"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Montant investi (€)</label>
+          <input class="form-input" type="number" id="pea-invested" placeholder="5 000" min="0" step="0.01" inputmode="decimal"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Portefeuille (€)</label>
+          <input class="form-input" type="number" id="pea-portfolio" placeholder="5 840" min="0" step="0.01" inputmode="decimal"/>
+        </div>
+      </div>
+      <button class="btn-p" onclick="savePea()">Enregistrer</button>
+      <button class="btn-s" onclick="closeSheet('pea-sheet')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Compte épargne -->
+<div class="overlay" id="acc-sheet-overlay" onclick="closeByOverlay(event,'acc-sheet')">
+  <div class="sheet">
+    <div class="sheet-handle"><div class="sheet-bar"></div></div>
+    <div class="sheet-title" id="acc-sheet-title">Nouveau compte</div>
+    <div class="sheet-body">
+      <div class="form-group">
+        <label class="form-label">Intitulé du compte</label>
+        <input class="form-input" type="text" id="acc-name" placeholder="Livret A, PEL, LDDS…"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Solde actuel (€)</label>
+          <input class="form-input" type="number" id="acc-solde" placeholder="10 000" min="0" step="0.01" inputmode="decimal"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Taux annuel (%)</label>
+          <input class="form-input" type="number" id="acc-rate" placeholder="3.0" min="0" step="0.01" inputmode="decimal"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Intérêts déjà perçus en 2026 (€) <span style="font-weight:400;color:var(--label2)">— facultatif</span></label>
+        <input class="form-input" type="number" id="acc-interets-init" placeholder="Ex : 45.50" min="0" step="0.01" inputmode="decimal"/>
+        <div style="font-size:11px;color:var(--label2);margin-top:5px">Saisissez les intérêts déjà calculés avant aujourd'hui. L'application calculera la suite automatiquement.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" id="acc-type">
+          <option value="livret">Livret (Livret A, LDDS…)</option>
+          <option value="pel">PEL / CEL</option>
+          <option value="cat">Compte à terme</option>
+          <option value="autre">Autre</option>
+        </select>
+      </div>
+      <input type="hidden" id="acc-edit-id"/>
+      <button class="btn-p" onclick="saveAccount()">Enregistrer</button>
+      <button class="btn-s" onclick="closeSheet('acc-sheet')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mouvement dépôt/retrait -->
+<div class="overlay" id="mvt-sheet-overlay" onclick="closeByOverlay(event,'mvt-sheet')">
+  <div class="sheet">
+    <div class="sheet-handle"><div class="sheet-bar"></div></div>
+    <div class="sheet-title" id="mvt-sheet-title">Mouvement</div>
+    <div class="sheet-body">
+      <input type="hidden" id="mvt-acc-id"/>
+      <input type="hidden" id="mvt-type"/>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" id="mvt-date"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Montant (€)</label>
+        <input class="form-input" type="number" id="mvt-amount" placeholder="500" min="0" step="0.01" inputmode="decimal"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Note (optionnel)</label>
+        <input class="form-input" type="text" id="mvt-note" placeholder="Virement mensuel…"/>
+      </div>
+      <button class="btn-p" id="mvt-btn" onclick="saveMvt()">Enregistrer</button>
+      <button class="btn-s" onclick="closeSheet('mvt-sheet')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation suppression -->
+<div class="overlay" id="confirm-overlay" onclick="closeByOverlay(event,'confirm')">
+  <div class="sheet">
+    <div class="sheet-handle"><div class="sheet-bar"></div></div>
+    <div class="sheet-title" id="confirm-title">Confirmer</div>
+    <div class="sheet-body">
+      <p id="confirm-desc" style="font-size:14px;color:var(--label2);line-height:1.6;text-align:center;margin-bottom:16px"></p>
+      <button class="btn-d" id="confirm-ok">Supprimer</button>
+      <button class="btn-s" onclick="closeSheet('confirm')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════
+   DATA
+══════════════════════════════ */
+const DB = {
+  g: k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } },
+  s: (k,v) => localStorage.setItem(k, JSON.stringify(v))
+};
+
+let PEA  = DB.g('pea_v3')  || [];
+let ACCS = DB.g('accs_v3') || [];
+let MVTS = DB.g('mvts_v3') || [];
+
+const save = () => { DB.s('pea_v3',PEA); DB.s('accs_v3',ACCS); DB.s('mvts_v3',MVTS); };
+
+/* ══════════════════════════════
+   UTILS
+══════════════════════════════ */
+const uid   = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const today = () => new Date().toISOString().split('T')[0];
+
+function fmtM(n, s=false) {
+  const abs = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(Math.abs(n));
+  if (s && n > 0) return '+' + abs;
+  if (n < 0) return '−' + abs;
+  return abs;
+}
+function fmtP(n, s=false) {
+  const abs = Math.abs(n).toFixed(2) + ' %';
+  if (s && n > 0) return '+' + abs;
+  if (n < 0) return '−' + abs;
+  return abs;
+}
+function fmtD(str) {
+  if (!str) return '';
+  const [y,m,d] = str.split('-');
+  return `${d}/${m}/${y}`;
+}
+const cc = n => n >= 0 ? 'c-green' : 'c-red';
+const bc = n => n >= 0 ? 'badge-green' : 'badge-red';
+const chp = n => n >= 0 ? 'chip-green' : 'chip-red';
+
+const ACC_ICONS = {
+  livret: {i:'🟢', bg:'#d4edda'},
+  pel:    {i:'🏠', bg:'#dceeff'},
+  cat:    {i:'📅', bg:'#fdebd0'},
+  autre:  {i:'💼', bg:'#e8d5f5'}
+};
+
+/* ══════════════════════════════
+   NAVIGATION
+══════════════════════════════ */
+let activeTab = 'pea'; // tracks the tab (not pea-history)
+
+function showScreen(name, tabEl) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+
+  // Tab bar visibility: hide on sub-screens
+  const isSubScreen = name === 'pea-history';
+  document.getElementById('tabbar').style.display = isSubScreen ? 'none' : 'flex';
+
+  if (!isSubScreen && tabEl) {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+    activeTab = name;
+  }
+
+  if (name === 'pea')         renderPEA();
+  if (name === 'pea-history') renderPeaHistory();
+  if (name === 'epargne')     renderEpargne();
+  if (name === 'bilan')       renderBilan();
+}
+
+/* ══════════════════════════════
+   SHEETS
+══════════════════════════════ */
+function openSheet(id) { document.getElementById(id + '-overlay').classList.add('open'); }
+function closeSheet(id) { document.getElementById(id + '-overlay').classList.remove('open'); }
+function closeByOverlay(e, id) { if (e.target === document.getElementById(id + '-overlay')) closeSheet(id); }
+
+function openAddAccountSheet() {
+  document.getElementById('acc-edit-id').value = '';
+  document.getElementById('acc-sheet-title').textContent = 'Nouveau compte';
+  ['acc-name','acc-solde','acc-rate','acc-interets-init'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('acc-type').value = 'livret';
+  openSheet('acc-sheet');
+}
+
+/* ══════════════════════════════
+   TOAST & CONFIRM
+══════════════════════════════ */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function confirmDel(title, desc, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-desc').textContent  = desc;
+  document.getElementById('confirm-ok').onclick = () => { cb(); closeSheet('confirm'); };
+  openSheet('confirm');
+}
+
+/* ══════════════════════════════
+   PEA
+══════════════════════════════ */
+function savePea() {
+  const date      = document.getElementById('pea-date').value;
+  const invested  = parseFloat(document.getElementById('pea-invested').value);
+  const portfolio = parseFloat(document.getElementById('pea-portfolio').value);
+  if (!date)                         { toast('⚠️ Choisissez une date'); return; }
+  if (isNaN(invested)  || invested  < 0) { toast('⚠️ Montant investi invalide'); return; }
+  if (isNaN(portfolio) || portfolio < 0) { toast('⚠️ Montant portefeuille invalide'); return; }
+  PEA.push({ id: uid(), date, invested, portfolio });
+  save();
+  document.getElementById('pea-date').value      = today();
+  document.getElementById('pea-invested').value  = '';
+  document.getElementById('pea-portfolio').value = '';
+  closeSheet('pea-sheet');
+  toast('✅ Saisie enregistrée');
+  renderPEA();
+}
+
+function deletePea(id) {
+  confirmDel('Supprimer la saisie ?', 'Cette saisie sera définitivement supprimée.', () => {
+    PEA = PEA.filter(e => e.id !== id);
+    save(); renderPEA(); renderPeaHistory(); toast('Saisie supprimée');
+  });
+}
+
+let peaChart = null;
+
+function renderPEA() {
+  const sorted = [...PEA].sort((a,b) => a.date.localeCompare(b.date));
+  const last   = sorted[sorted.length - 1];
+  const el     = document.getElementById('pea-content');
+
+  if (!sorted.length) {
+    el.innerHTML = `<div class="empty" style="margin-top:32px">
+      <div class="empty-icon">📈</div>
+      <div class="empty-title">Aucune saisie</div>
+      <div class="empty-desc">Ajoutez votre première saisie PEA via le bouton "Saisie" en haut à droite.</div>
+    </div>`;
+    return;
+  }
+
+  const benefit = last.portfolio - last.invested;
+  const pct     = last.invested ? ((last.portfolio - last.invested) / last.invested) * 100 : 0;
+  const pos     = benefit >= 0;
+
+  el.innerHTML = `
+    <div class="hero">
+      <div class="hero-eyebrow">Bénéfice actuel · ${fmtD(last.date)}</div>
+      <div class="hero-big">${fmtM(benefit, true)}</div>
+      <div class="hero-sub">${fmtP(pct, true)} depuis le début</div>
+      <div class="hero-chips">
+        <div class="chip chip-white">
+          <div style="font-size:11px;opacity:.6">INVESTI</div>
+          &nbsp;<strong style="font-size:15px">${fmtM(last.invested)}</strong>
+        </div>
+        <div class="chip chip-blue">
+          <div style="font-size:11px;opacity:.8">PORTEFEUILLE</div>
+          &nbsp;<strong style="font-size:15px">${fmtM(last.portfolio)}</strong>
+        </div>
+        <div class="chip ${chp(benefit)}">${pos ? '▲' : '▼'} ${fmtP(pct)}</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Évolution</div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#007aff"></div>Investi</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#8e44ad"></div>Portef.</div>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="pea-chart"></canvas></div>
+    </div>
+  `;
+
+  if (peaChart) peaChart.destroy();
+  const ctx = document.getElementById('pea-chart').getContext('2d');
+  const gB = ctx.createLinearGradient(0,0,0,190);
+  gB.addColorStop(0,'rgba(0,122,255,0.15)'); gB.addColorStop(1,'rgba(0,122,255,0)');
+  const gP = ctx.createLinearGradient(0,0,0,190);
+  gP.addColorStop(0,'rgba(142,68,173,0.15)'); gP.addColorStop(1,'rgba(142,68,173,0)');
+
+  peaChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: sorted.map(e => fmtD(e.date)),
+      datasets:[
+        { label:'Investi', data:sorted.map(e=>e.invested),
+          borderColor:'#007aff', backgroundColor:gB, borderWidth:2.5,
+          tension:0.4, fill:true,
+          pointBackgroundColor:'#007aff', pointBorderColor:'#fff', pointBorderWidth:2,
+          pointRadius:sorted.length>10?2:5 },
+        { label:'Portefeuille', data:sorted.map(e=>e.portfolio),
+          borderColor:'#8e44ad', backgroundColor:gP, borderWidth:2.5,
+          tension:0.4, fill:true,
+          pointBackgroundColor:'#8e44ad', pointBorderColor:'#fff', pointBorderWidth:2,
+          pointRadius:sorted.length>10?2:5 }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#1c1c1e', titleColor:'#8e8e93', bodyColor:'#fff',
+          padding:12, cornerRadius:10,
+          callbacks:{label:c=>` ${c.dataset.label} : ${fmtM(c.raw)}`}
+        }
+      },
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#8e8e93',font:{size:9},maxTicksLimit:6,maxRotation:30},border:{display:false}},
+        y:{min:0,grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#8e8e93',font:{size:9},callback:v=>v>=1000?(v/1000).toFixed(1)+'k€':v+'€'},border:{display:false}}
+      }
+    }
+  });
+}
+
+function renderPeaHistory() {
+  const sorted = [...PEA].sort((a,b) => b.date.localeCompare(a.date));
+  const el = document.getElementById('pea-history-content');
+
+  if (!sorted.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🗂</div><div class="empty-title">Aucune saisie</div></div>`;
+    return;
+  }
+
+  el.innerHTML = `<div class="list-group">${sorted.map(e => {
+    const b = e.portfolio - e.invested;
+    const p = e.invested ? ((e.portfolio-e.invested)/e.invested)*100 : 0;
+    return `<div class="list-row">
+      <div class="list-icon" style="background:${b>=0?'var(--green-bg)':'var(--red-bg)'};font-size:14px">${b>=0?'▲':'▼'}</div>
+      <div class="list-body">
+        <div class="list-title">${fmtD(e.date)}</div>
+        <div class="list-sub" style="display:flex;gap:10px;margin-top:3px">
+          <span>💰 Investi : <strong>${fmtM(e.invested)}</strong></span>
+          <span>📂 Portef. : <strong>${fmtM(e.portfolio)}</strong></span>
+        </div>
+      </div>
+      <div class="list-right">
+        <div class="list-value ${cc(b)}">${fmtM(b,true)}</div>
+        <div class="list-value-sub"><span class="badge ${bc(b)}">${fmtP(p,true)}</span></div>
+      </div>
+      <button onclick="deletePea('${e.id}')" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px 0 4px 8px;color:var(--red);flex-shrink:0">🗑</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ══════════════════════════════
+   ÉPARGNE — INTÉRÊTS
+   Règle : calcul au 1er et 15 de chaque mois.
+   L'utilisateur saisit les intérêts initiaux (avant aujourd'hui).
+   On calcule à partir d'aujourd'hui avec MAJ tous les 15 jours.
+   Capitalisation au 31/12 de chaque année.
+══════════════════════════════ */
+function nextPeriodDate(d) {
+  // d = Date object, retourne la prochaine date de calcul (1er ou 15)
+  const day = d.getDate();
+  if (day < 15) return new Date(d.getFullYear(), d.getMonth(), 15);
+  return new Date(d.getFullYear(), d.getMonth() + 1, 1);
+}
+
+function calcInterets(acc) {
+  // Intérêts initiaux saisis par l'utilisateur
+  const initI = acc.interetsInit || 0;
+
+  // Récupère les mouvements de ce compte triés par date
+  const mvts = MVTS.filter(m => m.accId === acc.id)
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  const now    = new Date();
+  const start  = new Date(acc.createdAt || now.toISOString().split('T')[0]);
+  const dailyR = acc.rate / 100 / 365;
+
+  // Calcule les intérêts depuis la création du compte jusqu'à aujourd'hui
+  // en appliquant les périodes de 15 jours
+  let interets = 0;
+  let solde    = acc.solde;
+
+  // Reconstitue le solde au moment de la création en retirant les mvts
+  const mvtsAfterCreate = mvts.filter(m => m.date >= acc.createdAt);
+  mvtsAfterCreate.forEach(m => {
+    solde -= m.type === 'depot' ? m.amount : -m.amount;
+  });
+
+  // Génère les périodes depuis start jusqu'à aujourd'hui
+  let periodStart = new Date(start);
+  // Snap au début de période le plus proche
+  periodStart = new Date(start.getFullYear(), start.getMonth(),
+    start.getDate() < 15 ? 1 : 15);
+
+  while (periodStart < now) {
+    const periodEnd = nextPeriodDate(periodStart);
+    const effectiveEnd = periodEnd < now ? periodEnd : now;
+    const days = Math.max(0, Math.round((effectiveEnd - periodStart) / 86400000));
+
+    // Solde pendant cette période : solde de base + mvts survenus avant periodStart
+    let s = acc.solde;
+    // Reconstituer le solde à periodStart
+    mvtsAfterCreate.forEach(m => {
+      const md = new Date(m.date);
+      if (md <= periodStart) {
+        // Ce mouvement a déjà eu lieu, inclus dans solde actuel
+      } else {
+        // Ce mouvement n'a pas encore eu lieu à periodStart → l'enlever
+        s -= m.type === 'depot' ? m.amount : -m.amount;
+      }
+    });
+
+    // Capitalisation 31/12 : si la période chevauche une fin d'année,
+    // on ajoute les intérêts de l'année précédente au solde
+    interets += Math.max(0, s) * dailyR * days;
+
+    periodStart = new Date(periodEnd);
+    if (periodStart.getMonth() === 11 && periodStart.getDate() === 31) {
+      periodStart = new Date(periodStart.getFullYear() + 1, 0, 1);
+    }
+  }
+
+  return initI + interets;
+}
+
+function totalEpargne()     { return ACCS.reduce((s,a) => s + a.solde, 0); }
+function totalInteretsEp()  { return ACCS.reduce((s,a) => s + calcInterets(a), 0); }
+
+/* ══════════════════════════════
+   ACCOUNT CRUD
+══════════════════════════════ */
+function saveAccount() {
+  const name       = document.getElementById('acc-name').value.trim();
+  const solde      = parseFloat(document.getElementById('acc-solde').value);
+  const rate       = parseFloat(document.getElementById('acc-rate').value);
+  const type       = document.getElementById('acc-type').value;
+  const initI      = parseFloat(document.getElementById('acc-interets-init').value) || 0;
+  const editId     = document.getElementById('acc-edit-id').value;
+
+  if (!name)               { toast('⚠️ Entrez un intitulé'); return; }
+  if (isNaN(solde))        { toast('⚠️ Solde invalide'); return; }
+  if (isNaN(rate)||rate<0) { toast('⚠️ Taux invalide'); return; }
+
+  if (editId) {
+    const idx = ACCS.findIndex(a => a.id === editId);
+    if (idx>=0) ACCS[idx] = { ...ACCS[idx], name, solde, rate, type, interetsInit: initI };
+  } else {
+    ACCS.push({ id:uid(), name, solde, rate, type, interetsInit:initI, createdAt: today() });
+  }
+  save();
+  closeSheet('acc-sheet');
+  toast(editId ? '✅ Compte modifié' : '✅ Compte ajouté');
+  renderEpargne();
+}
+
+function editAccount(id) {
+  const a = ACCS.find(a => a.id === id);
+  if (!a) return;
+  document.getElementById('acc-name').value          = a.name;
+  document.getElementById('acc-solde').value         = a.solde;
+  document.getElementById('acc-rate').value          = a.rate;
+  document.getElementById('acc-type').value          = a.type;
+  document.getElementById('acc-interets-init').value = a.interetsInit || '';
+  document.getElementById('acc-edit-id').value       = a.id;
+  document.getElementById('acc-sheet-title').textContent = 'Modifier le compte';
+  openSheet('acc-sheet');
+}
+
+function deleteAccount(id) {
+  const a = ACCS.find(a => a.id === id);
+  confirmDel('Supprimer le compte ?', `"${a?.name}" et ses mouvements seront supprimés.`, () => {
+    ACCS = ACCS.filter(x => x.id !== id);
+    MVTS = MVTS.filter(m => m.accId !== id);
+    save(); renderEpargne(); toast('Compte supprimé');
+  });
+}
+
+function openMvtSheet(accId, type) {
+  const a = ACCS.find(a => a.id === accId);
+  document.getElementById('mvt-acc-id').value    = accId;
+  document.getElementById('mvt-type').value      = type;
+  document.getElementById('mvt-date').value      = today();
+  document.getElementById('mvt-amount').value    = '';
+  document.getElementById('mvt-note').value      = '';
+  document.getElementById('mvt-sheet-title').textContent = type==='depot' ? `➕ Dépôt — ${a?.name}` : `➖ Retrait — ${a?.name}`;
+  const btn = document.getElementById('mvt-btn');
+  btn.style.background = type==='depot' ? 'var(--green)' : 'var(--red)';
+  openSheet('mvt-sheet');
+}
+
+function saveMvt() {
+  const accId  = document.getElementById('mvt-acc-id').value;
+  const type   = document.getElementById('mvt-type').value;
+  const date   = document.getElementById('mvt-date').value;
+  const amount = parseFloat(document.getElementById('mvt-amount').value);
+  const note   = document.getElementById('mvt-note').value.trim();
+
+  if (!date)               { toast('⚠️ Choisissez une date'); return; }
+  if (isNaN(amount)||amount<=0) { toast('⚠️ Montant invalide'); return; }
+
+  const idx = ACCS.findIndex(a => a.id === accId);
+  if (idx<0) return;
+  ACCS[idx].solde += type==='depot' ? amount : -amount;
+  MVTS.push({ id:uid(), accId, type, date, amount, note });
+  save();
+  closeSheet('mvt-sheet');
+  toast(type==='depot' ? `✅ Dépôt ${fmtM(amount)}` : `✅ Retrait ${fmtM(amount)}`);
+  renderEpargne();
+}
+
+/* ══════════════════════════════
+   RENDER ÉPARGNE
+══════════════════════════════ */
+function renderEpargne() {
+  const el         = document.getElementById('epargne-content');
+  const totSolde   = totalEpargne();
+  const totInter   = totalInteretsEp();
+  const avgRate    = ACCS.length ? ACCS.reduce((s,a)=>s+a.rate,0)/ACCS.length : 0;
+
+  let html = `
+    <div class="hero">
+      <div class="hero-eyebrow">Épargne totale</div>
+      <div class="hero-big">${fmtM(totSolde)}</div>
+      <div class="hero-sub">Intérêts cumulés : <strong style="color:#fff">${fmtM(totInter)}</strong></div>
+      <div class="hero-chips">
+        <div class="chip chip-white">🏦 ${ACCS.length} compte${ACCS.length!==1?'s':''}</div>
+        <div class="chip chip-orange">🎯 Taux moy. ${avgRate.toFixed(2)}%</div>
+        <div class="chip chip-green">💸 ${fmtM(totInter)}</div>
+      </div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Total épargné</div>
+        <div class="metric-value c-blue">${fmtM(totSolde)}</div>
+        <div class="metric-sub">Tous comptes</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Intérêts 2026</div>
+        <div class="metric-value c-green">${fmtM(totInter)}</div>
+        <div class="metric-sub">Calculés à ce jour</div>
+      </div>
+    </div>
+
+    <div class="section-hd">Mes comptes</div>
+  `;
+
+  if (!ACCS.length) {
+    html += `<div class="empty"><div class="empty-icon">🏦</div>
+      <div class="empty-title">Aucun compte</div>
+      <div class="empty-desc">Ajoutez un compte via le bouton "Compte" en haut à droite.</div></div>`;
+  } else {
+    ACCS.forEach(a => {
+      const info  = ACC_ICONS[a.type] || ACC_ICONS.autre;
+      const inter = calcInterets(a);
+      const mvts  = MVTS.filter(m=>m.accId===a.id).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,4);
+      html += `
+        <div class="account-card">
+          <div class="account-header">
+            <div class="account-icon" style="background:${info.bg}">${info.i}</div>
+            <div class="account-info">
+              <div class="account-name">${a.name}</div>
+              <div class="account-type-label">{{TYPE}}</div>
+            </div>
+            <div class="account-amount">
+              <div class="account-solde">${fmtM(a.solde)}</div>
+              <div class="account-rate-label">🎯 ${a.rate.toFixed(2)}% / an</div>
+            </div>
+          </div>
+          <div class="account-sep"></div>
+          <div class="account-actions">
+            <button class="acc-btn add"  onclick="openMvtSheet('${a.id}','depot')">＋ Dépôt</button>
+            <button class="acc-btn sub"  onclick="openMvtSheet('${a.id}','retrait')">− Retrait</button>
+            <button class="acc-btn edit" onclick="editAccount('${a.id}')">✏️</button>
+            <button class="acc-btn del"  onclick="deleteAccount('${a.id}')">🗑</button>
+          </div>
+          <div class="account-metrics">
+            <div class="acc-metric">
+              <div class="acc-metric-label">Solde</div>
+              <div class="acc-metric-value c-blue">${fmtM(a.solde)}</div>
+            </div>
+            <div class="acc-metric">
+              <div class="acc-metric-label">Taux</div>
+              <div class="acc-metric-value c-orange">${a.rate.toFixed(2)}%</div>
+            </div>
+            <div class="acc-metric">
+              <div class="acc-metric-label">Intérêts</div>
+              <div class="acc-metric-value c-green">${fmtM(inter)}</div>
+            </div>
+          </div>
+          ${mvts.length ? `
+            <div class="acc-mvt-title">Derniers mouvements</div>
+            ${mvts.map(m=>`
+              <div class="mvt-row">
+                <div class="mvt-dot" style="background:${m.type==='depot'?'var(--green)':'var(--red)'}"></div>
+                <div class="mvt-date">${fmtD(m.date)}</div>
+                <div class="mvt-note">${m.note||''}</div>
+                <div class="mvt-amount ${m.type==='depot'?'c-green':'c-red'}">${m.type==='depot'?'+':'−'}${fmtM(m.amount)}</div>
+              </div>`).join('')}
+          ` : ''}
+        </div>
+      `.replace('{{TYPE}}', {livret:'Livret',pel:'PEL / CEL',cat:'Compte à terme',autre:'Autre'}[a.type]);
+    });
+  }
+
+  el.innerHTML = html;
+}
+
+/* ══════════════════════════════
+   RENDER BILAN
+══════════════════════════════ */
+let bilanChart = null;
+
+function renderBilan() {
+  const el = document.getElementById('bilan-content');
+  document.getElementById('bilan-date').textContent = fmtD(today());
+
+  const peaSorted    = [...PEA].sort((a,b)=>a.date.localeCompare(b.date));
+  const lastPea      = peaSorted[peaSorted.length-1];
+  const peaInvested  = lastPea ? lastPea.invested   : 0;
+  const peaPortfolio = lastPea ? lastPea.portfolio  : 0;
+  const peaBenefit   = peaPortfolio - peaInvested;
+  const peaPct       = peaInvested ? ((peaPortfolio-peaInvested)/peaInvested)*100 : 0;
+
+  const epTotal  = totalEpargne();
+  const epInter  = totalInteretsEp();
+  const epRate   = ACCS.length ? ACCS.reduce((s,a)=>s+a.rate,0)/ACCS.length : 0;
+
+  const patrimoine = peaPortfolio + epTotal;
+  const totalGain  = peaBenefit + epInter;
+
+  el.innerHTML = `
+    <div class="hero">
+      <div class="hero-eyebrow">Patrimoine total</div>
+      <div class="hero-big">${fmtM(patrimoine)}</div>
+      <div class="hero-sub" style="font-size:15px;font-weight:600;color:rgba(255,255,255,0.75)">
+        Bénéfices &amp; intérêts cumulés : <span style="color:#4ade80">${fmtM(totalGain, true)}</span>
+      </div>
+      <div class="hero-chips" style="margin-top:14px">
+        <div class="chip chip-blue">📈 PEA ${fmtM(peaPortfolio)}</div>
+        <div class="chip chip-green">🏦 Épargne ${fmtM(epTotal)}</div>
+      </div>
+    </div>
+
+    <!-- PEA -->
+    <div class="bilan-div">
+      <div class="bilan-div-line"></div>
+      <div class="bilan-div-label">📈 PEA</div>
+      <div class="bilan-div-line"></div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Capital investi</div>
+        <div class="metric-value c-blue">${fmtM(peaInvested)}</div>
+        <div class="metric-sub">Versements totaux</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Portefeuille</div>
+        <div class="metric-value c-purple">${fmtM(peaPortfolio)}</div>
+        <div class="metric-sub">Valorisation actuelle</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Bénéfice PEA</div>
+        <div class="metric-value ${cc(peaBenefit)}">${fmtM(peaBenefit,true)}</div>
+        <div class="metric-sub">${fmtP(peaPct,true)}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Performance</div>
+        <div class="metric-value"><span class="badge ${bc(peaPct)}" style="font-size:15px">${fmtP(peaPct,true)}</span></div>
+        <div class="metric-sub">${lastPea?'Saisie '+fmtD(lastPea.date):'Aucune saisie'}</div>
+      </div>
+    </div>
+
+    <!-- ÉPARGNE -->
+    <div class="bilan-div">
+      <div class="bilan-div-line"></div>
+      <div class="bilan-div-label">🏦 Épargne</div>
+      <div class="bilan-div-line"></div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Montant épargné</div>
+        <div class="metric-value c-blue">${fmtM(epTotal)}</div>
+        <div class="metric-sub">${ACCS.length} compte${ACCS.length!==1?'s':''}</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Intérêts cumulés</div>
+        <div class="metric-value c-green">${fmtM(epInter)}</div>
+        <div class="metric-sub">2026 à ce jour</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Taux moyen</div>
+        <div class="metric-value c-orange">${epRate.toFixed(2)}%</div>
+        <div class="metric-sub">Tous comptes</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Comptes actifs</div>
+        <div class="metric-value c-label">${ACCS.length}</div>
+        <div class="metric-sub">Produits d'épargne</div>
+      </div>
+    </div>
+
+    ${ACCS.length ? `<div class="list-group">
+      ${ACCS.map(a=>{
+        const info=ACC_ICONS[a.type]||ACC_ICONS.autre;
+        const inter=calcInterets(a);
+        return `<div class="list-row">
+          <div class="list-icon" style="background:${info.bg}">${info.i}</div>
+          <div class="list-body">
+            <div class="list-title">${a.name}</div>
+            <div class="list-sub">${a.rate.toFixed(2)}% / an</div>
+          </div>
+          <div class="list-right">
+            <div class="list-value">${fmtM(a.solde)}</div>
+            <div class="list-value-sub"><span class="badge badge-green">${fmtM(inter)}</span></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    <!-- TOTAL -->
+    <div class="bilan-div">
+      <div class="bilan-div-line"></div>
+      <div class="bilan-div-label">📊 Total global</div>
+      <div class="bilan-div-line"></div>
+    </div>
+
+    <div class="list-group" style="margin-bottom:16px">
+      <div class="list-row">
+        <div class="list-icon" style="background:var(--blue-bg)">💰</div>
+        <div class="list-body">
+          <div class="list-title">Investi + Épargné</div>
+          <div class="list-sub">PEA versé + soldes épargne</div>
+        </div>
+        <div class="list-right"><div class="list-value c-blue">${fmtM(peaInvested+epTotal)}</div></div>
+      </div>
+      <div class="list-row">
+        <div class="list-icon" style="background:var(--green-bg)">📈</div>
+        <div class="list-body">
+          <div class="list-title">Bénéfices PEA + Intérêts</div>
+          <div class="list-sub">Plus-value + intérêts épargne</div>
+        </div>
+        <div class="list-right"><div class="list-value ${cc(totalGain)}">${fmtM(totalGain,true)}</div></div>
+      </div>
+      <div class="list-row" style="background:rgba(0,122,255,0.04)">
+        <div class="list-icon" style="background:var(--purple-bg)">🏆</div>
+        <div class="list-body">
+          <div class="list-title" style="font-weight:700;font-size:16px">Patrimoine total</div>
+          <div class="list-sub">PEA valorisé + épargne</div>
+        </div>
+        <div class="list-right"><div class="list-value" style="font-size:19px;font-weight:800">${fmtM(patrimoine)}</div></div>
+      </div>
+    </div>
+
+    ${(peaPortfolio>0||epTotal>0)?`
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Répartition</div>
+      </div>
+      <div class="chart-wrap" style="height:180px"><canvas id="bilan-chart"></canvas></div>
+    </div>`:``}
+  `;
+
+  if (peaPortfolio>0||epTotal>0) {
+    if (bilanChart) bilanChart.destroy();
+    const ctx2 = document.getElementById('bilan-chart').getContext('2d');
+    bilanChart = new Chart(ctx2, {
+      type:'doughnut',
+      data:{
+        labels:['PEA','Épargne'],
+        datasets:[{
+          data:[peaPortfolio, epTotal],
+          backgroundColor:['#007aff','#28a745'],
+          borderColor:['#fff','#fff'],
+          borderWidth:3, hoverOffset:8
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false, cutout:'65%',
+        plugins:{
+          legend:{display:true,position:'bottom',labels:{font:{size:12},padding:16,color:'#1c1c1e'}},
+          tooltip:{
+            backgroundColor:'#1c1c1e', titleColor:'#8e8e93', bodyColor:'#fff', padding:12, cornerRadius:10,
+            callbacks:{label:c=>`  ${c.label} : ${fmtM(c.raw)} (${patrimoine?(c.raw/patrimoine*100).toFixed(1):'0'}%)`}
+          }
+        }
+      }
+    });
+  }
+}
+
+/* ══════════════════════════════
+   INIT
+══════════════════════════════ */
+function init() {
+  document.getElementById('pea-date').value = today();
+  document.getElementById('mvt-date').value = today();
+  renderPEA();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+init();
+</script>
+</body>
+</html>
